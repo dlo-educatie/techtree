@@ -283,7 +283,7 @@ const pos = {};
     pos[id] = { x: COL_X[depthOf(id)], y, w: SIZES[n.type][0], h };
     return y;
   }
-  NODES.filter(n => !(n.parents || []).length).forEach(place);
+  NODES.filter(n => !(n.parents || []).length).forEach(n => place(n.id));
 })();
 
 const world = document.getElementById("world");
