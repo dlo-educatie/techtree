@@ -16,8 +16,10 @@ Open `index.html` in een browser (dubbelklikken is genoeg). Er zijn geen install
 |---|---|---|
 | Leertraject | paars | Het traject waar een student aan werkt |
 | Leeruitkomst | blauw | De leeruitkomst (LU) waar producten naartoe werken |
+| Ondersteunend product | klein, gestippeld | Niet verplicht; staat tussen de leeruitkomst en de verplichte bewijzen en draagt bij aan de ontwikkeling richting een verplicht product |
 | Verplicht bewijs | goud, groot | Verplicht product/bewijs |
-| Ondersteunend product | klein, gestippeld | Niet verplicht, draagt bij aan de ontwikkeling richting een verplicht product |
+
+De boom leest van links naar rechts: leertraject → leeruitkomst → ondersteunende producten → verplichte bewijzen.
 
 ## Aanpassen
 
@@ -35,4 +37,4 @@ Alle inhoud staat bovenin het `<script>`-blok van `index.html` in de lijst `NODE
 }
 ```
 
-Een element toevoegen is een nieuw object in de lijst; verbindingen maak je met `parents`. Een element met meerdere `parents` (zoals de Pitch) verschijnt op één plek in de boom maar is met beide verbonden.
+Een element toevoegen is een nieuw object in de lijst; verbindingen maak je met `parents`. Een element met meerdere `parents` (zoals de Pitch) verschijnt op één plek in de boom maar is met beide verbonden. De kolom wordt bepaald door de `parents`: een knooppunt komt altijd één kolom rechts van zijn diepstliggende parent.

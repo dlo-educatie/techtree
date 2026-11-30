@@ -203,49 +203,49 @@ const NODES = [
   { id: "lu2", type: "lu", parents: ["t2"], label: "LU2 — Didactisch handelen", icon: "📐",
     desc: "Ik ontwerp, voer uit en evalueer leeractiviteiten met ondersteuning van een deskundige. Ik stel de doelgroep en leerdoelen af, gebruik bestaande materialen en faciliteiten, verantwoord mijn didactisch handelen op basis van actuele kennis en inzichten en lever input voor de evaluatie." },
 
-  { id: "b-obs-ped", type: "bewijs", verplicht: true, parents: ["lu1"], label: "Observatielijst pedagogisch handelen", icon: "📋",
+  { id: "b-obs-ped", type: "bewijs", verplicht: true, parents: ["lu1", "o-mentor"], label: "Observatielijst pedagogisch handelen", icon: "📋",
     desc: "Verplicht bewijs. Een deskundige observeert je pedagogisch handelen tijdens les- en begeleidingssituaties en vult de observatielijst in." },
 
-  { id: "b-obs-regels", type: "bewijs", verplicht: true, parents: ["lu1"], label: "Observatielijst naleven van regels in de klas", icon: "📏",
+  { id: "b-obs-regels", type: "bewijs", verplicht: true, parents: ["lu1", "o-mentor", "o-klassen"], label: "Observatielijst naleven van regels in de klas", icon: "📏",
     desc: "Verplicht bewijs. Past bij een veilig en stimulerend leerklimaat creëren in de groep: hoe draag je het naleven van afspraken en regels in de klas bij." },
 
   { id: "pitch", type: "bewijs", verplicht: true, parents: ["lu1", "lu2"], label: "Pitch", icon: "🎤",
     desc: "Verplicht bewijs voor beide leertrajecten. Je verantwoordt kort en krachtig hoe je hebt gehandeld en waarom, op basis van actuele kennis en inzichten." },
 
-  { id: "b-nl", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Nederlands", icon: "📖",
+  { id: "b-nl", type: "bewijs", verplicht: true, parents: ["lu2", "o-lesobs", "o-zelfeval"], label: "Lesvoorbereiding Nederlands", icon: "📖",
     desc: "Verplicht bewijs. Direct/onderzoekend Nederlands: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
 
-  { id: "b-rek", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Rekenen", icon: "🔢",
+  { id: "b-rek", type: "bewijs", verplicht: true, parents: ["lu2", "o-bronnen"], label: "Lesvoorbereiding Rekenen", icon: "🔢",
     desc: "Verplicht bewijs. Direct/onderzoekend rekenen: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
 
-  { id: "b-dg", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Digitale Geletterdheid", icon: "💻",
+  { id: "b-dg", type: "bewijs", verplicht: true, parents: ["lu2", "o-lesobs"], label: "Lesvoorbereiding Digitale Geletterdheid", icon: "💻",
     desc: "Verplicht bewijs. Direct/onderzoekend digitale geletterdheid: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
 
-  { id: "b-mens", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Mens & Natuur", icon: "🌿",
+  { id: "b-mens", type: "bewijs", verplicht: true, parents: ["lu2", "o-bronnen"], label: "Lesvoorbereiding Mens & Natuur", icon: "🌿",
     desc: "Verplicht bewijs. Direct/onderzoekend mens & natuur: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
 
-  { id: "o-mentor", type: "ondersteunend", verplicht: false, parents: ["b-obs-ped", "b-obs-regels"], label: "Feedbackgesprek met mentor", icon: "🗨️",
-    desc: "Niet verplicht, maar draagt bij: bespreek je observaties met je mentor om je pedagogisch handelen te ontwikkelen richting de observatielijsten." },
+  { id: "o-mentor", type: "ondersteunend", verplicht: false, parents: ["lu1"], label: "Feedbackgesprek met mentor", icon: "🗨️",
+    desc: "Niet verplicht, maar draagt bij: bespreek je pedagogisch handelen met je mentor. Dit helpt je groeien richting de verplichte observatielijsten." },
 
-  { id: "o-klassen", type: "ondersteunend", verplicht: false, parents: ["b-obs-regels"], label: "Praktijkverslag klassenmanagement", icon: "📝",
-    desc: "Niet verplicht, maar draagt bij: beschrijf welke klassenmanagementstrategieën je inzette en wat het effect was." },
+  { id: "o-klassen", type: "ondersteunend", verplicht: false, parents: ["lu1"], label: "Praktijkverslag klassenmanagement", icon: "📝",
+    desc: "Niet verplicht, maar draagt bij: beschrijf welke klassenmanagementstrategieën je inzette en wat het effect was. Dit ondersteunt de observatielijst over het naleven van regels." },
 
-  { id: "o-reflectie", type: "ondersteunend", verplicht: false, parents: ["pitch"], label: "Reflectieverslag", icon: "🪞",
-    desc: "Niet verplicht, maar draagt bij: reflecteer op je eigen handelen; dit vormt de basis voor de inhoud van je pitch." },
+  { id: "o-reflectie", type: "ondersteunend", verplicht: false, parents: ["lu1"], label: "Reflectieverslag", icon: "🪞",
+    desc: "Niet verplicht, maar draagt bij: reflecteer op je eigen pedagogisch handelen. Dit vormt de basis voor de inhoud van je verplichte pitch." },
 
-  { id: "o-lesobs", type: "ondersteunend", verplicht: false, parents: ["b-nl", "b-dg"], label: "Observatieverslag eigen les", icon: "👁️",
-    desc: "Niet verplicht, maar draagt bij: laat een les van jezelf observeren en gebruik de resultaten bij het bijstellen van je lesvoorbereidingen." },
+  { id: "o-lesobs", type: "ondersteunend", verplicht: false, parents: ["lu2"], label: "Observatieverslag eigen les", icon: "👁️",
+    desc: "Niet verplicht, maar draagt bij: laat een les van jezelf observeren en gebruik de resultaten bij het bijstellen van je verplichte lesvoorbereidingen." },
 
-  { id: "o-bronnen", type: "ondersteunend", verplicht: false, parents: ["b-rek", "b-mens"], label: "Studie van bestaande lesmaterialen", icon: "🔎",
-    desc: "Niet verplicht, maar draagt bij: bestudeer bestaande methodematerialen en gebruik deze bij het ontwerpen van je lesvoorbereidingen." },
+  { id: "o-bronnen", type: "ondersteunend", verplicht: false, parents: ["lu2"], label: "Studie van bestaande lesmaterialen", icon: "🔎",
+    desc: "Niet verplicht, maar draagt bij: bestudeer bestaande methodematerialen en gebruik deze bij het ontwerpen van je verplichte lesvoorbereidingen." },
 
-  { id: "o-zelfeval", type: "ondersteunend", verplicht: false, parents: ["pitch", "b-nl"], label: "Zelfevaluatie", icon: "✅",
-    desc: "Niet verplicht, maar draagt bij: evalueer je eigen didactisch handelen en verwerk de uitkomsten in je bewijzen." },
+  { id: "o-zelfeval", type: "ondersteunend", verplicht: false, parents: ["lu2"], label: "Zelfevaluatie", icon: "✅",
+    desc: "Niet verplicht, maar draagt bij: evalueer je eigen didactisch handelen en verwerk de uitkomsten in je verplichte bewijzen." },
 ];
 
 /* ================= LAYOUT & RENDERING ================= */
 const COL_X = [0, 330, 720, 1070];
-const GAP_Y = 26;
+const GAP_Y = 34;
 const SIZES = { traject: [250, 88], lu: [310, 122], bewijs: [270, 90], ondersteunend: [212, 62] };
 
 const byId = {};
@@ -284,6 +284,34 @@ const pos = {};
     return y;
   }
   NODES.filter(n => !(n.parents || []).length).forEach(n => place(n.id));
+
+  const byCol = {};
+  NODES.forEach(n => (byCol[depthOf(n.id)] = byCol[depthOf(n.id)] || []).push(n));
+  Object.values(byCol).forEach(col => col.sort((a, b) => pos[a.id].y - pos[b.id].y));
+  for (let pass = 0; pass < 24; pass++) {
+    let moved = 0;
+    Object.values(byCol).forEach(col => {
+      for (let i = 1; i < col.length; i++) {
+        const p = col[i - 1], c = col[i];
+        const minY = pos[p.id].y + pos[p.id].h / 2 + GAP_Y + pos[c.id].h / 2;
+        if (pos[c.id].y < minY - 0.01) { pos[c.id].y = minY; moved++; }
+      }
+    });
+    NODES.forEach(n => {
+      const kids = (children[n.id] || []).map(id => pos[id]);
+      if (!kids.length) return;
+      const cy = (Math.min(...kids.map(k => k.y)) + Math.max(...kids.map(k => k.y))) / 2;
+      if (Math.abs(pos[n.id].y - cy) > 0.01) { pos[n.id].y = cy; moved++; }
+    });
+    if (!moved) break;
+  }
+  Object.values(byCol).forEach(col => {
+    for (let i = 1; i < col.length; i++) {
+      const p = col[i - 1], c = col[i];
+      const minY = pos[p.id].y + pos[p.id].h / 2 + GAP_Y + pos[c.id].h / 2;
+      if (pos[c.id].y < minY) pos[c.id].y = minY;
+    }
+  });
 })();
 
 const world = document.getElementById("world");
