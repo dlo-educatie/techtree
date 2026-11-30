@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leertraject Tech Tree</title>
+<style>
+  :root {
+    --bg: #14161f;
+    --bg2: #1c1f2e;
+    --line: #4a5068;
+    --line-lit: #ffd166;
+    --txt: #e8eaf2;
+    --txt-dim: #9aa0b5;
+    --gold: #ffd166;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --teal: #5eead4;
+    --panel: #1e2233;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 800px at 20% 0%, var(--bg2), var(--bg) 60%);
+    color: var(--txt);
+    overflow: hidden;
+  }
+
+  header {
+    position: fixed; inset: 0 0 auto 0; z-index: 30;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, rgba(20,22,31,.95), rgba(20,22,31,.75) 70%, transparent);
+    pointer-events: none;
+  }
+  header h1 { font-size: 17px; font-weight: 650; letter-spacing: .3px; }
+  header .sub { font-size: 12px; color: var(--txt-dim); }
+  header .spacer { flex: 1; pointer-events: auto; }
+  header button {
+    pointer-events: auto;
+    background: #262b40; color: var(--txt);
+    border: 1px solid #3a4058; border-radius: 8px;
+    padding: 7px 12px; font-size: 13px; cursor: pointer;
+  }
+  header button:hover { background: #333a55; border-color: var(--gold); color: var(--gold); }
+
+  #viewport { position: absolute; inset: 0; cursor: grab; }
+  #viewport.dragging { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+  #edges { position: absolute; top: 0; left: 0; overflow: visible; }
+  .edge {
+    fill: none; stroke: var(--line); stroke-width: 2.5;
+    transition: stroke .25s, opacity .35s, stroke-width .25s;
+    opacity: 0; pointer-events: none;
+  }
+  .edge.show { opacity: 1; }
+  .edge.lit { stroke: var(--line-lit); stroke-width: 4; filter: drop-shadow(0 0 5px rgba(255,209,102,.55)); }
+
+  .node {
+    position: absolute;
+    border-radius: 14px;
+    border: 2px solid #3d445f;
+    background: linear-gradient(180deg, #232840, #1b1f31);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; user-select: none;
+    padding: 8px 10px; gap: 2px;
+    opacity: 0; transform: scale(.6); pointer-events: none;
+    transition: opacity .4s ease, transform .4s cubic-bezier(.2,.9,.3,1.2),
+                box-shadow .25s, border-color .25s, filter .25s;
+  }
+  .node.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .node:hover { border-color: #7c86ad; }
+  .node.sel {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,209,102,.35), 0 0 26px rgba(255,209,102,.45);
+    filter: brightness(1.15);
+  }
+  .node.lit { border-color: var(--teal); box-shadow: 0 0 14px rgba(94,234,212,.35); }
+  #world.focus .node:not(.sel):not(.lit) { opacity: .3; }
+  #world.focus .edge:not(.lit) { opacity: .12; }
+
+  .node .icon { font-size: 24px; line-height: 1; }
+  .node .label { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+  .node .tag {
+    margin-top: 5px; font-size: 10px; font-weight: 700; letter-spacing: .8px;
+    text-transform: uppercase; padding: 2px 9px; border-radius: 999px;
+  }
+
+  .node.traject { width: 250px; height: 88px; border-width: 3px; border-color: var(--purple); background: linear-gradient(180deg, #2b2547, #1e1a33); }
+  .node.traject .icon { font-size: 26px; }
+  .node.traject .label { font-size: 16px; }
+  .node.traject .tag { background: rgba(167,139,250,.18); color: var(--purple); }
+
+  .node.lu { width: 310px; height: 122px; border-width: 3px; border-color: var(--blue); background: linear-gradient(180deg, #1f2b47, #182036); }
+  .node.lu .icon { font-size: 30px; }
+  .node.lu .label { font-size: 15px; }
+  .node.lu .tag { background: rgba(96,165,250,.18); color: var(--blue); }
+
+  .node.bewijs { width: 270px; height: 90px; border-color: var(--gold); background: linear-gradient(180deg, #2e2a1c, #232014); }
+  .node.bewijs .icon { font-size: 28px; }
+  .node.bewijs .label { font-size: 14px; }
+  .node.bewijs .tag { background: rgba(255,209,102,.16); color: var(--gold); }
+
+  .node.ondersteunend { width: 212px; height: 62px; border-style: dashed; border-color: #5a6180; background: linear-gradient(180deg, #20232f, #191c26); }
+  .node.ondersteunend .icon { display: none; }
+  .node.ondersteunend .label { font-size: 12px; font-weight: 500; color: var(--txt-dim); }
+  .node.ondersteunend .tag { background: rgba(154,160,181,.14); color: var(--txt-dim); font-size: 9px; margin-top: 2px; }
+
+  #panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+    width: 340px; max-width: 85vw;
+    background: var(--panel); border-left: 1px solid #333a55;
+    box-shadow: -12px 0 34px rgba(0,0,0,.45);
+    padding: 22px; overflow-y: auto;
+    transform: translateX(105%); transition: transform .3s ease;
+  }
+  #panel.open { transform: translateX(0); }
+  #panel .close { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--txt-dim); font-size: 20px; cursor: pointer; }
+  #panel .close:hover { color: var(--txt); }
+  #panel .p-icon { font-size: 34px; margin-bottom: 8px; }
+  #panel h2 { font-size: 18px; margin-bottom: 4px; }
+  #panel .p-route { font-size: 11px; color: var(--txt-dim); margin-bottom: 12px; }
+  #panel .p-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
+  #panel p { font-size: 13.5px; line-height: 1.55; color: #c9cddd; }
+  #panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--txt-dim); margin: 18px 0 6px; }
+  #panel ul { list-style: none; }
+  #panel li { font-size: 13px; padding: 6px 8px; border-radius: 8px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  #panel li:hover { background: #2a3050; }
+  #panel li .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #panel li .dot.verplicht { background: var(--gold); }
+  #panel li .dot.lu { background: var(--blue); }
+  #panel li .dot.ondersteunend { background: #5a6180; }
+  #panel li .dot.traject { background: var(--purple); }
+
+  #legend {
+    position: fixed; left: 18px; bottom: 14px; z-index: 30;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    font-size: 12px; color: var(--txt-dim);
+    background: rgba(20,22,31,.75); padding: 8px 14px; border-radius: 10px;
+    border: 1px solid #2b3149;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; border: 2px solid; }
+  .hint { font-style: italic; }
+
+  @media (max-width: 700px) {
+    #legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Leertraject Tech Tree</h1>
+    <div class="sub">Klik op een element: het licht op en de verbonden elementen openen zich</div>
+  </div>
+  <div class="spacer"></div>
+  <button id="btn-expand" title="Toon de hele boom">Toon alles</button>
+  <button id="btn-reset" title="Terug naar begin">Herstel</button>
+  <button id="btn-zoom-in">＋</button>
+  <button id="btn-zoom-out">－</button>
+  <button id="btn-fit">Reset zoom</button>
+</header>
+
+<main id="viewport">
+  <div id="world">
+    <svg id="edges"></svg>
+  </div>
+</main>
+
+<aside id="panel">
+  <button class="close" id="panel-close" aria-label="Sluiten">✕</button>
+  <div class="p-icon" id="p-icon"></div>
+  <h2 id="p-title"></h2>
+  <div class="p-route" id="p-route"></div>
+  <div class="p-tag" id="p-tag"></div>
+  <p id="p-desc"></p>
+  <div id="p-links"></div>
+</aside>
+
+<div id="legend">
+  <div class="legend-item"><div class="swatch" style="border-color:var(--purple)"></div>Leertraject</div>
+  <div class="legend-item"><div class="swatch" style="border-color:var(--blue)"></div>Leeruitkomst</div>
+  <div class="legend-item"><div class="swatch" style="border-color:var(--gold)"></div>Verplicht bewijs / product</div>
+  <div class="legend-item"><div class="swatch" style="border-style:dashed;border-color:#5a6180"></div>Ondersteunend product (niet verplicht)</div>
+  <div class="legend-item hint">— sleepen om te bewegen, scrollen om te zoomen —</div>
+</div>
+
+<script>
+/* ================= DATA — pas hier de inhoud aan ================= */
+const NODES = [
+  { id: "t1", type: "traject", label: "Leertraject 1", icon: "🧭",
+    desc: "Pedagogisch handelen en klassenmanagement. Je werkt in dit traject aan je pedagogische basishouding in de klas." },
+
+  { id: "t2", type: "traject", label: "Leertraject 2", icon: "🗂️",
+    desc: "Ervaringsportfolio. Je verzamelt in dit traject bewijzen van je didactische handelen in de praktijk." },
+
+  { id: "lu1", type: "lu", parents: ["t1"], label: "LU1 — Pedagogisch handelen", icon: "🤝",
+    desc: "Ik laat in mijn handelen binnen en buiten de lessituaties zien dat ik pedagogische relaties opbouw met de lerende en een veilig en stimulerend leerklimaat creëer voor de groep, met ondersteuning van een deskundige. Ik verantwoord mijn handelen op basis van actuele kennis en inzichten." },
+
+  { id: "lu2", type: "lu", parents: ["t2"], label: "LU2 — Didactisch handelen", icon: "📐",
+    desc: "Ik ontwerp, voer uit en evalueer leeractiviteiten met ondersteuning van een deskundige. Ik stel de doelgroep en leerdoelen af, gebruik bestaande materialen en faciliteiten, verantwoord mijn didactisch handelen op basis van actuele kennis en inzichten en lever input voor de evaluatie." },
+
+  { id: "b-obs-ped", type: "bewijs", verplicht: true, parents: ["lu1"], label: "Observatielijst pedagogisch handelen", icon: "📋",
+    desc: "Verplicht bewijs. Een deskundige observeert je pedagogisch handelen tijdens les- en begeleidingssituaties en vult de observatielijst in." },
+
+  { id: "b-obs-regels", type: "bewijs", verplicht: true, parents: ["lu1"], label: "Observatielijst naleven van regels in de klas", icon: "📏",
+    desc: "Verplicht bewijs. Past bij een veilig en stimulerend leerklimaat creëren in de groep: hoe draag je het naleven van afspraken en regels in de klas bij." },
+
+  { id: "pitch", type: "bewijs", verplicht: true, parents: ["lu1", "lu2"], label: "Pitch", icon: "🎤",
+    desc: "Verplicht bewijs voor beide leertrajecten. Je verantwoordt kort en krachtig hoe je hebt gehandeld en waarom, op basis van actuele kennis en inzichten." },
+
+  { id: "b-nl", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Nederlands", icon: "📖",
+    desc: "Verplicht bewijs. Direct/onderzoekend Nederlands: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
+
+  { id: "b-rek", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Rekenen", icon: "🔢",
+    desc: "Verplicht bewijs. Direct/onderzoekend rekenen: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
+
+  { id: "b-dg", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Digitale Geletterdheid", icon: "💻",
+    desc: "Verplicht bewijs. Direct/onderzoekend digitale geletterdheid: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
+
+  { id: "b-mens", type: "bewijs", verplicht: true, parents: ["lu2"], label: "Lesvoorbereiding Mens & Natuur", icon: "🌿",
+    desc: "Verplicht bewijs. Direct/onderzoekend mens & natuur: een volledig uitgewerkte en onderbouwde lesvoorbereiding." },
+
+  { id: "o-mentor", type: "ondersteunend", verplicht: false, parents: ["b-obs-ped", "b-obs-regels"], label: "Feedbackgesprek met mentor", icon: "🗨️",
+    desc: "Niet verplicht, maar draagt bij: bespreek je observaties met je mentor om je pedagogisch handelen te ontwikkelen richting de observatielijsten." },
+
+  { id: "o-klassen", type: "ondersteunend", verplicht: false, parents: ["b-obs-regels"], label: "Praktijkverslag klassenmanagement", icon: "📝",
+    desc: "Niet verplicht, maar draagt bij: beschrijf welke klassenmanagementstrategieën je inzette en wat het effect was." },
+
+  { id: "o-reflectie", type: "ondersteunend", verplicht: false, parents: ["pitch"], label: "Reflectieverslag", icon: "🪞",
+    desc: "Niet verplicht, maar draagt bij: reflecteer op je eigen handelen; dit vormt de basis voor de inhoud van je pitch." },
+
+  { id: "o-lesobs", type: "ondersteunend", verplicht: false, parents: ["b-nl", "b-dg"], label: "Observatieverslag eigen les", icon: "👁️",
+    desc: "Niet verplicht, maar draagt bij: laat een les van jezelf observeren en gebruik de resultaten bij het bijstellen van je lesvoorbereidingen." },
+
+  { id: "o-bronnen", type: "ondersteunend", verplicht: false, parents: ["b-rek", "b-mens"], label: "Studie van bestaande lesmaterialen", icon: "🔎",
+    desc: "Niet verplicht, maar draagt bij: bestudeer bestaande methodematerialen en gebruik deze bij het ontwerpen van je lesvoorbereidingen." },
+
+  { id: "o-zelfeval", type: "ondersteunend", verplicht: false, parents: ["pitch", "b-nl"], label: "Zelfevaluatie", icon: "✅",
+    desc: "Niet verplicht, maar draagt bij: evalueer je eigen didactisch handelen en verwerk de uitkomsten in je bewijzen." },
+];
+
+/* ================= LAYOUT & RENDERING ================= */
+const COL_X = [0, 330, 720, 1070];
+const GAP_Y = 26;
+const SIZES = { traject: [250, 88], lu: [310, 122], bewijs: [270, 90], ondersteunend: [212, 62] };
+
+const byId = {};
+NODES.forEach(n => byId[n.id] = n);
+const children = {};
+NODES.forEach(n => (n.parents || []).forEach(p => {
+  (children[p] = children[p] || []).push(n.id);
+}));
+
+const depths = {};
+function depthOf(id) {
+  if (depths[id] != null) return depths[id];
+  const n = byId[id];
+  const ps = n.parents || [];
+  depths[id] = ps.length ? Math.max(...ps.map(depthOf)) + 1 : 0;
+  return depths[id];
+}
+NODES.forEach(n => depthOf(n.id));
+
+const pos = {};
+(function layout() {
+  let cursor = 0;
+  function place(id) {
+    const n = byId[id];
+    if (pos[id]) return pos[id].y;
+    const kidYs = (children[id] || []).map(place);
+    const h = SIZES[n.type][1];
+    let y;
+    if (kidYs.length) {
+      y = (Math.min(...kidYs) + Math.max(...kidYs)) / 2;
+    } else {
+      y = cursor + h / 2;
+      cursor += h + GAP_Y;
+    }
+    pos[id] = { x: COL_X[depthOf(id)], y, w: SIZES[n.type][0], h };
+    return y;
+  }
+  NODES.filter(n => !(n.parents || []).length).forEach(place);
+})();
+
+const world = document.getElementById("world");
+const svg = document.getElementById("edges");
+
+NODES.forEach(n => {
+  const el = document.createElement("div");
+  const verplicht = n.type === "bewijs" && n.verplicht;
+  el.className = "node " + n.type;
+  el.id = "node-" + n.id;
+  el.style.left = pos[n.id].x + "px";
+  el.style.top = (pos[n.id].y - pos[n.id].h / 2) + "px";
+  const tagText = n.type === "traject" ? "leertraject"
+    : n.type === "lu" ? "leeruitkomst"
+    : verplicht ? "verplicht bewijs"
+    : "ondersteunend";
+  el.innerHTML = `<div class="icon">${n.icon || ""}</div><div class="label">${n.label}</div><div class="tag">${tagText}</div>`;
+  el.addEventListener("click", e => { e.stopPropagation(); select(n.id); });
+  world.appendChild(el);
+  n.el = el;
+});
+
+function edgePath(a, b) {
+  const x1 = pos[a].x + pos[a].w, y1 = pos[a].y;
+  const x2 = pos[b].x, y2 = pos[b].y;
+  const dx = Math.max(50, (x2 - x1) * 0.55);
+  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+}
+const edges = [];
+NODES.forEach(n => (n.parents || []).forEach(p => {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", edgePath(p, n.id));
+  path.setAttribute("class", "edge");
+  path.dataset.from = p;
+  path.dataset.to = n.id;
+  svg.appendChild(path);
+  edges.push(path);
+}));
+
+/* ================= INTERACTIE ================= */
+const expanded = new Set();
+let selected = null;
+
+function isVisible(id) {
+  const ps = byId[id].parents || [];
+  if (!ps.length) return true;
+  return ps.some(p => expanded.has(p));
+}
+
+function refresh() {
+  NODES.forEach(n => {
+    n.el.classList.toggle("show", isVisible(n.id));
+    const sel = selected === n.id;
+    const lit = !sel && selected != null && isConnected(selected, n.id);
+    n.el.classList.toggle("sel", sel);
+    n.el.classList.toggle("lit", lit);
+  });
+  edges.forEach(e => {
+    const vis = isVisible(e.dataset.from) && isVisible(e.dataset.to);
+    e.classList.toggle("show", vis);
+    const lit = selected != null &&
+      ((e.dataset.from === selected && expanded.has(selected)) ||
+       (e.dataset.to === selected && (byId[selected].parents || []).includes(e.dataset.from)) ||
+       (e.dataset.from === selected) || (e.dataset.to === selected));
+    e.classList.toggle("lit", lit);
+  });
+  world.classList.toggle("focus", selected != null);
+}
+
+function isConnected(a, b) {
+  return (byId[b].parents || []).includes(a) || (byId[a].parents || []).includes(b);
+}
+
+const panel = document.getElementById("panel");
+const TAG_STYLES = {
+  traject: ["leertraject", "background:rgba(167,139,250,.18);color:var(--purple)"],
+  lu: ["leeruitkomst", "background:rgba(96,165,250,.18);color:var(--blue)"],
+  bewijs: ["verplicht bewijs", "background:rgba(255,209,102,.16);color:var(--gold)"],
+  ondersteunend: ["ondersteunend — niet verplicht", "background:rgba(154,160,181,.14);color:var(--txt-dim)"],
+};
+
+function select(id) {
+  if (selected === id) {
+    expanded.delete(id);
+    selected = null;
+    panel.classList.remove("open");
+  } else {
+    selected = id;
+    expanded.add(id);
+    fillPanel(id);
+    panel.classList.add("open");
+  }
+  refresh();
+}
+
+function fillPanel(id) {
+  const n = byId[id];
+  document.getElementById("p-icon").textContent = n.icon || "";
+  document.getElementById("p-title").textContent = n.label;
+  const [txt, style] = TAG_STYLES[n.type];
+  const tagEl = document.getElementById("p-tag");
+  tagEl.textContent = txt;
+  tagEl.setAttribute("style", style);
+  document.getElementById("p-desc").textContent = n.desc || "";
+
+  const route = [];
+  (function up(x) {
+    const ps = byId[x].parents || [];
+    if (ps.length) { route.unshift(byId[ps[0]].label); up(ps[0]); }
+  })(id);
+  document.getElementById("p-route").textContent = route.length ? route.join("  ›  ") : "startpunt";
+
+  const links = document.getElementById("p-links");
+  links.innerHTML = "";
+  const rel = [
+    ...(byId[id].parents || []).map(pid => [pid, "Onderdeel van"]),
+    ...(children[id] || []).map(cid => [cid, byId[cid].type === "bewijs" && byId[cid].verplicht ? "Verplicht bewijs voor dit onderdeel" : "Volgende stap"]),
+  ];
+  if (rel.length) {
+    const h = document.createElement("h3");
+    h.textContent = "Verbonden elementen";
+    links.appendChild(h);
+    const ul = document.createElement("ul");
+    rel.forEach(([rid, role]) => {
+      const li = document.createElement("li");
+      const d = document.createElement("span");
+      d.className = "dot " + byId[rid].type;
+      li.appendChild(d);
+      const s = document.createElement("span");
+      s.textContent = role + ": " + byId[rid].label;
+      li.appendChild(s);
+      li.addEventListener("click", () => select(rid));
+      ul.appendChild(li);
+    });
+    links.appendChild(ul);
+  }
+}
+
+document.getElementById("panel-close").addEventListener("click", () => {
+  panel.classList.remove("open");
+  selected = null;
+  refresh();
+});
+document.getElementById("btn-expand").addEventListener("click", () => {
+  NODES.forEach(n => expanded.add(n.id));
+  refresh();
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  expanded.clear();
+  selected = null;
+  panel.classList.remove("open");
+  refresh();
+});
+
+/* ================= ZOOM & PAN ================= */
+let scale = 0.75, tx = 60, ty = 90;
+const viewport = document.getElementById("viewport");
+function applyTransform() {
+  world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+}
+applyTransform();
+
+function fit() {
+  const maxX = Math.max(...NODES.map(n => pos[n.id].x + pos[n.id].w)) + 60;
+  const maxY = Math.max(...NODES.map(n => pos[n.id].y + pos[n.id].h / 2)) + 60;
+  scale = Math.min(viewport.clientWidth / maxX, viewport.clientHeight / maxY, 1);
+  tx = (viewport.clientWidth - maxX * scale) / 2;
+  ty = Math.max(60, (viewport.clientHeight - maxY * scale) / 2);
+  applyTransform();
+}
+document.getElementById("btn-fit").addEventListener("click", fit);
+setTimeout(fit, 50);
+
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  const rect = viewport.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  tx = mx - (mx - tx) * factor;
+  ty = my - (my - ty) * factor;
+  scale = Math.min(2.2, Math.max(0.25, scale * factor));
+  applyTransform();
+}, { passive: false });
+
+let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0;
+viewport.addEventListener("mousedown", e => {
+  if (e.target.closest(".node")) return;
+  dragging = true; sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+  viewport.classList.add("dragging");
+});
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  tx = stx + e.clientX - sx;
+  ty = sty + e.clientY - sy;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  dragging = false;
+  viewport.classList.remove("dragging");
+});
+viewport.addEventListener("dblclick", e => {
+  if (!e.target.closest(".node")) fit();
+});
+refresh();
+</script>
+</body>
+</html>
